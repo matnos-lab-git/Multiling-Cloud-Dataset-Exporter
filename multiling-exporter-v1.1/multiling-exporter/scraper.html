@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Export multiling.cloud language archives as machine-learning datasets." />
+  <title>Multiling Cloud Dataset Exporter</title>
+  <link rel="stylesheet" href="scraper.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="badge">multiling.cloud</div>
+      <h1>Dataset Exporter</h1>
+      <p>Pull Full Archive, Directed, Spontaneous and Dictionary data and save it in training-ready formats.</p>
+    </header>
+
+    <section class="card">
+      <h2>1 · Languages</h2>
+      <div class="tools">
+        <button id="lang-all" class="small" type="button">Select all</button>
+        <button id="lang-none" class="small" type="button">Clear</button>
+      </div>
+      <div id="languages" class="grid langs"></div>
+      <p class="hint">Tick one or more. Each language is exported one after another into its own folder.</p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Content</h2>
+      <div class="grid">
+        <label class="chip"><input type="checkbox" id="cat-directed" checked /><span>Directed sentences</span></label>
+        <label class="chip"><input type="checkbox" id="cat-spontaneous" checked /><span>Spontaneous speech</span></label>
+        <label class="chip"><input type="checkbox" id="cat-dictionary" checked /><span>Dictionary words</span></label>
+      </div>
+      <p class="hint">Full Archive = all three combined. Selecting all three produces the complete archive, plus a combined file.</p>
+    </section>
+
+    <section class="card">
+      <h2>3 · Output formats</h2>
+      <div class="grid">
+        <label class="chip"><input type="checkbox" id="fmt-jsonl" checked /><span>JSONL (all fields)</span></label>
+        <label class="chip"><input type="checkbox" id="fmt-csv" /><span>CSV</span></label>
+        <label class="chip"><input type="checkbox" id="fmt-asr" checked /><span>ASR metadata.jsonl (HF audiofolder)</span></label>
+        <label class="chip"><input type="checkbox" id="fmt-trans" checked /><span>Translation pairs (bn↔en)</span></label>
+        <label class="chip"><input type="checkbox" id="fmt-chat" /><span>Chat / instruction JSONL</span></label>
+        <label class="chip"><input type="checkbox" id="audio" /><span>Download audio (.mp3)</span></label>
+      </div>
+      <label class="field">Name each audio file after
+        <select id="name-by">
+          <option value="english" selected>English sentence — "I eat rice.mp3"</option>
+          <option value="bangla">Bangla sentence — "আমি ভাত খাই.mp3"</option>
+          <option value="ipa">IPA transcription</option>
+          <option value="id">Record id — "12345.mp3"</option>
+        </select>
+      </label>
+      <p class="hint">If the chosen text is missing for a record, the next available one is used (English → Bangla → IPA → id). Two recordings with the same sentence get the record id added, e.g. <code>I eat rice (4812).mp3</code>. The exact file name of every recording is stored in the <code>audio_file</code> column.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · Save location</h2>
+      <div class="grid">
+        <label class="chip"><input type="radio" name="dest" id="dest-folder" checked /><span>A folder I choose (recommended)</span></label>
+        <label class="chip"><input type="radio" name="dest" id="dest-downloads" /><span>Browser Downloads folder</span></label>
+      </div>
+      <div class="dest">
+        <button id="pick" class="small" type="button">Choose folder…</button>
+        <span id="dest-label" class="dest-label">No folder chosen yet — you will be asked when you start.</span>
+      </div>
+      <p class="hint">Everything is saved as <code>multilingual/&lt;language&gt;/</code> with recordings in <code>multilingual/&lt;language&gt;/audio/</code>; the folders are created automatically. Chrome does not allow picking the Downloads folder itself — pick or create a folder inside it (or anywhere else).</p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <button id="start" class="primary">Start export</button>
+        <button id="audio-only" title="Download only the audio files (reuses the last scrape if available)">Audio only</button>
+        <button id="stop" disabled>Stop &amp; save partial</button>
+      </div>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <div id="status" class="status">Idle.</div>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+  <script src="languages.js"></script>
+  <script src="scraper.js"></script>
+</body>
+</html>
